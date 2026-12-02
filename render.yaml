@@ -1,21 +1,16 @@
 # One-click deploy on Render (render.com): New > Blueprint > pick this repo.
-# Paid plan (starter = 0.5 CPU, 512 MB) with a 1 GB persistent disk, so scores survive
-# restarts and redeploys, and the server never sleeps. Render bills by the second:
-# switch back to plan: free (and remove the disk) after the competition to stop paying.
+# Free plan: the server sleeps after 15 minutes without visitors and takes about a minute to wake,
+# and scores reset whenever it restarts (free services can't keep a disk).
+# For an event, switch to plan: starter and add back a disk (billed by the second while it runs):
+#     disk: { name: tes-data, mountPath: /var/data, sizeGB: 1 }  plus env DB_PATH=/var/data/tes.sqlite
 services:
   - type: web
     name: top-end-survivor
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
-    disk:
-      name: tes-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: ADMIN_TOKEN
         generateValue: true
       - key: PUBLIC_URL
         value: https://top-end-survivor.onrender.com/
-      - key: DB_PATH
-        value: /var/data/tes.sqlite
